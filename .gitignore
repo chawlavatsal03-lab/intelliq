@@ -36,6 +36,10 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 
+# Olist dataset - preserve placeholder
+data/olist/*
+!data/olist/.gitkeep
+
 # Operating system files
 .DS_Store
 Thumbs.db
