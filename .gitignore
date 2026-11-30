@@ -1,61 +1,123 @@
 
+# ============================================================
 # INTELLIQ - Git Ignore Configuration
+# ============================================================
 
-# Python virtual environments
+# -------------------- Python Environment -----------------------
 .venv/
 venv/
 env/
 
-# Python cache files
+# -------------------- Python Cache ----------------------------
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Environment variables and credentials
+# -------------------- Environment & Secrets --------------------
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# Testing and coverage
+# -------------------- Testing & Coverage -----------------------
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 
-# Jupyter Notebook
+# -------------------- Jupyter -------------------------------
 .ipynb_checkpoints/
 
-# Logs - preserve placeholder
+# -------------------- IDE & Editor ----------------------------
+.vscode/
+.idea/
+
+# -------------------- Logs ------------------------------------
 logs/*
 !logs/.gitkeep
 
-# Raw datasets - preserve placeholder
+# -------------------- Raw Data -------------------------------
 data/raw/*
 !data/raw/.gitkeep
 
-# Processed datasets - preserve placeholder
+# -------------------- Processed Data ---------------------------
 data/processed/*
 !data/processed/.gitkeep
 
-# Olist dataset - preserve placeholder
-data/olist/*
-!data/olist/.gitkeep
+# -------------------- Olist Dataset ---------------------------
+data/olist/
 
-# Operating system files
+# -------------------- Generated Reports & Exports -------------
+reports/*
+!reports/.gitkeep
+
+# -------------------- Temporary Files -------------------------
+*.tmp
+*.temp
+*.bak
+*.backup
+~$*
+
+# -------------------- Operating System Files -------------------
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Build artifacts
+# -------------------- Build Artifacts -------------------------
 build/
 dist/
 *.egg-info/
 
-# Local database files
+# -------------------- Local Databases -------------------------
 *.db
 *.sqlite
 *.sqlite3
 
-data/olist/
+# -------------------- Large Data / Model Artifacts ------------
+*.parquet
+*.feather
+*.pickle
+*.pkl
+*.joblib
 
+# -------------------- Power BI -------------------------------
+*.pbix
+*.pbit
 
+# -------------------- Miscellaneous ----------------------------
+.cache/
+```
 
+## What this protects
+
+| Category | Git behavior |
+|---|---|
+| `.venv` | Ignored |
+| Python cache | Ignored |
+| API keys & `.env` | Ignored |
+| Olist dataset | Ignored |
+| Raw & processed data | Ignored except placeholders |
+| Generated reports | Ignored |
+| Logs | Ignored except placeholder |
+| Local databases | Ignored |
+| Temporary/backup files | Ignored |
+| Power BI files | Ignored |
+| Python source code | **Tracked normally** |
+| SQL, dbt, tests, documentation | **Tracked normally** |
+
+**Important:** I deliberately kept `data/olist/` as a simple directory ignore rule and removed the redundant Olist rules you previously added.
+
+## Next step
+
+1. Replace the entire contents of `.gitignore`.
+2. Save with `Ctrl + S`.
+3. Run:
+
+```powershell
+git status --short
+```
+
+Send me the output. We'll verify the repository is cleanly configured and move forward with INTELLIQ's output persistence.
+
+One note: `*.pbix` is excluded because Power BI files can be large and contain local data. If we later decide a polished Power BI dashboard belongs in the portfolio repository, we'll handle that intentionally rather than accidentally committing large files.
