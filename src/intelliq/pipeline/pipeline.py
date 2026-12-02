@@ -1,6 +1,4 @@
 
-import pandas as pd
-
 from intelliq.ingestion.csv_ingestor import CSVIngestor
 from intelliq.validation.data_validator import DataValidator
 from intelliq.cleaning.data_cleaner import DataCleaner
@@ -15,9 +13,9 @@ class DataPipeline:
 
     def __init__(
         self,
-        save_outputs: bool = False,
-        processed_dir: str = "data/processed",
-        reports_dir: str = "reports",
+        save_outputs=False,
+        processed_dir="data/processed",
+        reports_dir="reports",
     ):
         self.logger = setup_logger()
 
@@ -36,43 +34,40 @@ class DataPipeline:
         self.logger.info("Pipeline started | File: %s", file_path)
 
         try:
-            # 1. Ingest data
+            # 1. Ingestion
             raw_data = self.ingestor.ingest(file_path)
             self.logger.info(
-                "Data ingestion completed | Rows: %d | Columns: %d",
-                raw_data.shape[0],
-                raw_data.shape[1],
+                "Ingestion completed | Rows: %d | Columns: %d",
+                *raw_data.shape,
             )
 
-            # 2. Validate raw data
+            # 2. Validation
             validation_results = self.validator.validate(raw_data)
 
             if not validation_results["validation_passed"]:
-                self.logger.error("Data validation failed")
                 raise ValueError(
                     "Data validation failed. "
                     f"Validation results: {validation_results}"
                 )
 
-            self.logger.info("Data validation passed")
+            self.logger.info("Validation passed")
 
-            # 3. Clean data
+            # 3. Cleaning
             cleaned_data = self.cleaner.clean(raw_data)
             self.logger.info(
-                "Data cleaning completed | Rows before: %d | Rows after: %d",
-                raw_data.shape[0],
-                cleaned_data.shape[0],
+                "Cleaning completed | Rows before: %d | Rows after: %d",
+                len(raw_data),
+                len(cleaned_data),
             )
 
-            # 4. Transform data
+            # 4. Transformation
             transformed_data = self.transformer.transform(cleaned_data)
             self.logger.info(
-                "Data transformation completed | Rows: %d | Columns: %d",
-                transformed_data.shape[0],
-                transformed_data.shape[1],
+                "Transformation completed | Rows: %d | Columns: %d",
+                *transformed_data.shape,
             )
 
-            # 5. Analyze data
+            # 5. Analysis
             analyzer = Analyzer(transformed_data)
 
             analysis_results = {
@@ -85,19 +80,17 @@ class DataPipeline:
             }
 
             if "sector" in transformed_data.columns:
-                analysis_results["revenue_by_sector"] = (
-                    analyzer.revenue_by_sector()
-                )
-                analysis_results["average_revenue_by_sector"] = (
-                    analyzer.average_revenue_by_sector()
-                )
-                analysis_results["companies_by_sector"] = (
-                    analyzer.companies_by_sector()
-                )
+                analysis_results.update({
+                    "revenue_by_sector": analyzer.revenue_by_sector(),
+                    "average_revenue_by_sector": (
+                        analyzer.average_revenue_by_sector()
+                    ),
+                    "companies_by_sector": analyzer.companies_by_sector(),
+                })
 
             self.logger.info("Analysis completed successfully")
 
-            # 6. Persist outputs (optional)
+            # 6. Output persistence
             if self.save_outputs:
                 self.logger.info("Output persistence started")
 
@@ -116,27 +109,21 @@ class DataPipeline:
                     "pipeline/revenue_ranking.csv",
                 )
 
-                if "revenue_by_sector" in analysis_results:
-                    self.reports_dir.export_dataframe(
-                        analysis_results["revenue_by_sector"],
-                        "pipeline/revenue_by_sector.csv",
-                    )
+                for key in (
+                    "revenue_by_sector",
+                    "average_revenue_by_sector",
+                    "companies_by_sector",
+                ):
+                    if key in analysis_results:
+                        self.reports_dir.export_dataframe(
+                            analysis_results[key],
+                            f"pipeline/{key}.csv",
+                        )
 
-                if "average_revenue_by_sector" in analysis_results:
-                    self.reports_dir.export_dataframe(
-                        analysis_results["average_revenue_by_sector"],
-                        "pipeline/average_revenue_by_sector.csv",
-                    )
+                self.logger.info(
+                    "Output persistence completed successfully"
+                )
 
-                if "companies_by_sector" in analysis_results:
-                    self.reports_dir.export_dataframe(
-                        analysis_results["companies_by_sector"],
-                        "pipeline/companies_by_sector.csv",
-                    )
-
-                self.logger.info("Output persistence completed successfully")
-
-            # 7. Return results
             self.logger.info("Pipeline completed successfully")
 
             return {
@@ -146,5 +133,8 @@ class DataPipeline:
             }
 
         except Exception:
-            self.logger.exception("Pipeline failed")
+            self.logger.exception(
+                "Pipeline failed | File: %s",
+                file_path,
+            )
             raise

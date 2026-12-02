@@ -1,19 +1,15 @@
-import pandas as pd
+﻿import pandas as pd
+from intelliq.logging import setup_logger
 
 
 class DataValidator:
-    """
-    Basic data quality validation engine for INTELLIQ.
-    """
+    """Perform basic structural and data-quality validation."""
+    def __init__(self):
+        self.logger = setup_logger()
 
     def validate(self, df: pd.DataFrame) -> dict:
-        """
-        Run basic validation checks on a DataFrame.
-        """
-
         if not isinstance(df, pd.DataFrame):
             raise TypeError("Input must be a pandas DataFrame.")
-
         results = {
             "row_count": len(df),
             "column_count": len(df.columns),
@@ -22,17 +18,13 @@ class DataValidator:
             "empty_dataset": df.empty,
             "validation_passed": True,
         }
-
-        # Check whether dataset is empty
-        if df.empty:
+        if df.empty or df.isnull().any().any() or df.duplicated().any():
             results["validation_passed"] = False
-
-        # Check whether missing values exist
-        if df.isnull().any().any():
-            results["validation_passed"] = False
-
-        # Check whether duplicate rows exist
-        if df.duplicated().any():
-            results["validation_passed"] = False
-
+        if not results["validation_passed"]:
+            self.logger.warning(
+                "Validation failed | Rows: %d | Missing cells: %d | Duplicate rows: %d | Empty: %s",
+                len(df), int(df.isnull().sum().sum()), int(df.duplicated().sum()), df.empty,
+            )
+        else:
+            self.logger.info("Validation passed | Rows: %d | Columns: %d", len(df), len(df.columns))
         return results

@@ -1,46 +1,29 @@
-import pandas as pd
+﻿import pandas as pd
+from intelliq.logging import setup_logger
 
 
 class DataTransformer:
-    """Transform cleaned datasets into analysis-ready data."""
+    """Apply explicit, opt-in type conversions and category standardization."""
+    def __init__(self):
+        self.logger = setup_logger()
 
-    def convert_data_types(
-        self,
-        df: pd.DataFrame,
-        type_mapping: dict
-    ) -> pd.DataFrame:
-        """Convert columns to specified data types."""
-
+    def convert_data_types(self, df, type_mapping):
         df = df.copy()
-
         for column, dtype in type_mapping.items():
             if column in df.columns:
-                df[column] = df[column].astype(dtype)
-
+                try:
+                    df[column] = df[column].astype(dtype)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(f"Could not convert column '{column}' to {dtype}: {exc}") from exc
         return df
 
-    def standardize_categories(
-        self,
-        df: pd.DataFrame,
-        column: str
-    ) -> pd.DataFrame:
-        """Standardize categorical text values."""
-
+    def standardize_categories(self, df, column):
         df = df.copy()
-
         if column in df.columns:
-            df[column] = (
-                df[column]
-                .astype("string")
-                .str.strip()
-                .str.title()
-            )
-
+            df[column] = df[column].astype("string").str.strip().str.title()
         return df
-
-    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Run the transformation pipeline."""
-
-        df = df.copy()
-
-        return df
+    def transform(self, df):
+        if not isinstance(df, pd.DataFrame):
+            raise TypeError("Input must be a pandas DataFrame.")
+        self.logger.info("Transformation stage | Rows: %d | Columns: %d", len(df), len(df.columns))
+        return df.copy()

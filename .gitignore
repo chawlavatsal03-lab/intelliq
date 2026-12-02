@@ -121,3 +121,9 @@ git status --short
 Send me the output. We'll verify the repository is cleanly configured and move forward with INTELLIQ's output persistence.
 
 One note: `*.pbix` is excluded because Power BI files can be large and contain local data. If we later decide a polished Power BI dashboard belongs in the portfolio repository, we'll handle that intentionally rather than accidentally committing large files.
+
+# INTELLIQ development artifacts
+.pytest_temp/
+backups/
+code_review.txt
+intelliq_hardening_batch.ps1
