@@ -12,3 +12,9 @@ python-dotenv
 
 # Automated testing
 pytest
+
+# Database and analytics application
+SQLAlchemy>=2.0
+psycopg[binary]>=3.2
+streamlit>=1.40
+plotly>=5.24
